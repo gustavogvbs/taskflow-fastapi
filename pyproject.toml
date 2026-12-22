@@ -1,0 +1,65 @@
+[project]
+name = "taskflow"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "alembic==1.20.1",
+    "annotated-doc==0.0.7",
+    "annotated-types==0.8.0",
+    "anyio==4.16.0",
+    "astroid==4.4.2",
+    "asyncpg==0.32.0",
+    "cfgv==3.5.0",
+    "click==8.5.1",
+    "dill==0.4.1",
+    "distlib==0.4.5",
+    "dotenv>=0.9.9",
+    "fastapi==0.168.3",
+    "filelock==4.7.0",
+    "h11==0.16.0",
+    "identify==2.6.20",
+    "idna==3.22",
+    "iniconfig==2.3.1",
+    "isort==9.0.2",
+    "mako==1.4.3",
+    "markupsafe==3.0.4",
+    "mccabe==0.7.0",
+    "mypy-extensions==1.2.0",
+    "nodeenv==1.12.0",
+    "opentelemetry-api==1.46.2",
+    "packaging==26.4",
+    "platformdirs==4.16.0",
+    "pluggy==1.7.0",
+    "pre-commit==4.7.0",
+    "pydantic==2.14.4",
+    "pydantic-core==2.50.5",
+    "pygments==2.21.0",
+    "pylint==4.2.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "python-discovery==1.9.15",
+    "pyyaml==6.0.5",
+    "ruff==0.17.8",
+    "sqlalchemy==2.1.10",
+    "starlette==1.11.2",
+    "tomlkit==0.15.3",
+    "typing-extensions==4.16.0",
+    "typing-inspection==0.4.5",
+    "uvicorn==0.58.0",
+    "virtualenv==21.19.0",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pylint.main]
+py-version = "3.12"
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.ruff.lint]
+ignore = ["TRY002", "B017", "BLE001"]
