@@ -1,18 +1,15 @@
-import os
-
-from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-load_dotenv()
+from src.core.env import env
 
 
 class DBConnectionHandler:
     def __init__(self):
-        host = os.getenv("DB_HOST", "localhost")
-        port = os.getenv("POSTGRES_PORT", "5432")
-        database = os.getenv("POSTGRES_DB")
-        user = os.getenv("POSTGRES_USER")
-        password = os.getenv("POSTGRES_PASSWORD")
+        host = env.DB_HOST
+        port = env.POSTGRES_PORT
+        database = env.POSTGRES_DB
+        user = env.POSTGRES_USER
+        password = env.POSTGRES_PASSWORD
 
         self.__conection_string = f"postgresql+asyncpg://{user}:{password}@{host}:{port}/{database}"
         self.__engine = self.__connect_to_database()
