@@ -1,10 +1,21 @@
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Cookie:
+    key: str
+    value: str
+    max_age: int
+
+
+@dataclass
 class HttpRequest:
-    def __init__(self, body: dict | None = None, param: dict | None = None) -> None:
-        self.body = body
-        self.param = param
+    body: dict | None = None
+    param: dict | None = None
 
 
+@dataclass
 class HttpResponse:
-    def __init__(self, status_code: int, body: dict | None = None) -> None:
-        self.status_code = status_code
-        self.body = body
+    status_code: int
+    body: dict | None = None
+    cookies: list[Cookie] = field(default_factory=list)

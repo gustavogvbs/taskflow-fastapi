@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from src.drivers.interface.jwt_handler_interface import IJwtHandler
 from src.drivers.interface.password_handler_interface import IPasswordHandler
 from src.models.repositories.interface.users_repository_interface import IUsersRepository
@@ -17,7 +19,7 @@ class SingUpController(ISignUpController):
         self.__jwt_handler = jwt_handler
 
     async def execute(self, user_data: dict) -> dict:
-        self.__validate_if_user_exists(email=user_data["email"])
+        await self.__validate_if_user_exists(email=user_data["email"])
 
         hashed_password = self.__encrypt_password(password=user_data["password"])
         user_info = {
@@ -25,13 +27,13 @@ class SingUpController(ISignUpController):
             "password": hashed_password,
         }
 
-        user_id = self.__register_user(user_info=user_info)
+        user_id = await self.__register_user(user_info=user_info)
 
         token = self.__create_jwt(user_id=user_id)
 
         return self.__format_response(token=token)
 
-    async def __register_user(self, user_info: dict) -> str:
+    async def __register_user(self, user_info: dict) -> UUID:
         user_id = await self.__repo.insert_user(user_info=user_info)
         return user_id
 
@@ -45,8 +47,8 @@ class SingUpController(ISignUpController):
         hashed_password = self.__password_handler.encrypt_password(password=password)
         return hashed_password
 
-    def __create_jwt(self, user_id) -> str:
-        payload = {"user_id": user_id}
+    def __create_jwt(self, user_id: UUID) -> str:
+        payload = {"user_id": str(user_id)}
         token = self.__jwt_handler.generate(payload)
         return token
 

@@ -4,9 +4,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Environments(BaseSettings):
-    APP_NAME: str
+    APP_HOST: str
+    APP_PORT: int
     APP_ENV: Literal["development", "production", "testing"] = "development"
-    DEBUG: bool = False
 
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str

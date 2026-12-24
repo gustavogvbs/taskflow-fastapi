@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from views.http_types.http_types import HttpRequest, HttpResponse
+from ..http_types.http_types import HttpRequest, HttpResponse
 
 
 class ViewInterface(ABC):

@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from src.drivers.interface.jwt_handler_interface import IJwtHandler
 from src.drivers.interface.password_handler_interface import IPasswordHandler
 from src.models.entities.user import User
@@ -37,8 +39,8 @@ class SingInController(ISignInController):
     def __validate_password(self, password: str, hashed_password: str) -> bool:
         return self.__password_handler.check_password(password, hashed_password)
 
-    def __create_jwt(self, user_id) -> str:
-        payload = {"user_id": user_id}
+    def __create_jwt(self, user_id: UUID) -> str:
+        payload = {"user_id": str(user_id)}
         token = self.__jwt_handler.generate(payload)
         return token
 
