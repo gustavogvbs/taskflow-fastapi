@@ -5,7 +5,7 @@ from src.models.entities.user import User
 
 class IUsersRepository(ABC):
     @abstractmethod
-    async def insert_user(self, user_info: dict) -> None:
+    async def insert_user(self, user_info: dict) -> str:
         pass
 
     @abstractmethod
@@ -13,5 +13,5 @@ class IUsersRepository(ABC):
         pass
 
     @abstractmethod
-    async def get_user_by_id(self, user_id: str) -> None:
+    async def get_user_by_id(self, user_id: str) -> User:
         pass

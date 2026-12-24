@@ -9,11 +9,13 @@ from .interface.users_repository_interface import IUsersRepository
 
 
 class UsersRepository(IUsersRepository):
-    async def insert_user(self, user_info: dict) -> None:
+    async def insert_user(self, user_info: dict) -> str:
         async with DBConnectionHandler() as db:
-            query = insert(User).values(**user_info)
-            await db.session.execute(query)
+            query = insert(User).values(**user_info).returning(User.id)
+            result = await db.session.execute(query)
             await db.session.commit()
+
+            return result.scalar_one()
 
     async def get_user_by_email(self, email: str) -> User | None:
         async with DBConnectionHandler() as db:
