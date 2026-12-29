@@ -19,8 +19,15 @@ def validate_password(password: str) -> str:
     return password
 
 
+def validate_bcrypt_size(password: str) -> str:
+    if len(password.encode("utf-8")) > 72:
+        raise ValueError("Password is too long")
+    return password
+
+
 Password = Annotated[
     str,
     Field(min_length=8),
+    AfterValidator(validate_bcrypt_size),
     AfterValidator(validate_password),
 ]

@@ -17,5 +17,5 @@ class HttpRequest:
 @dataclass
 class HttpResponse:
     status_code: int
-    body: dict | None = None
+    body: dict | None = field(default_factory=dict)
     cookies: list[Cookie] = field(default_factory=list)

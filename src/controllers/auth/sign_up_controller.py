@@ -2,12 +2,13 @@ from uuid import UUID
 
 from src.drivers.interface.jwt_handler_interface import IJwtHandler
 from src.drivers.interface.password_handler_interface import IPasswordHandler
+from src.errors.types.http_conflict import HttpConflictError
 from src.models.repositories.interface.users_repository_interface import IUsersRepository
 
 from .interface.sign_up_interface import ISignUpController
 
 
-class SingUpController(ISignUpController):
+class SignUpController(ISignUpController):
     def __init__(
         self,
         users_repository: IUsersRepository,
@@ -41,7 +42,7 @@ class SingUpController(ISignUpController):
         user = await self.__repo.get_user_by_email(email=email)
 
         if user:
-            raise Exception("A user with this email already exists")
+            raise HttpConflictError("A user with this email already exists")
 
     def __encrypt_password(self, password: str) -> str:
         hashed_password = self.__password_handler.encrypt_password(password=password)
@@ -53,4 +54,4 @@ class SingUpController(ISignUpController):
         return token
 
     def __format_response(self, token: str) -> dict:
-        return {"access_token": token}
+        return {"access_token": token, "data": {"access": True}}

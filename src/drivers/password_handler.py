@@ -1,7 +1,9 @@
 import bcrypt
 
+from .interface.password_handler_interface import IPasswordHandler
 
-class PasswordHandler:
+
+class PasswordHandler(IPasswordHandler):
     def encrypt_password(self, password: str) -> str:
         salt = bcrypt.gensalt()
         hashed_password = bcrypt.hashpw(password.encode("utf-8"), salt)

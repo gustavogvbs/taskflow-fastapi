@@ -2,13 +2,14 @@ from uuid import UUID
 
 from src.drivers.interface.jwt_handler_interface import IJwtHandler
 from src.drivers.interface.password_handler_interface import IPasswordHandler
+from src.errors.types.http_unauthorized import HttpUnauthorizedError
 from src.models.entities.user import User
 from src.models.repositories.interface.users_repository_interface import IUsersRepository
 
 from .interface.sign_in_interface import ISignInController
 
 
-class SingInController(ISignInController):
+class SignInController(ISignInController):
     def __init__(
         self,
         users_repository: IUsersRepository,
@@ -23,7 +24,7 @@ class SingInController(ISignInController):
         user = await self.__finder_user(email=email)
 
         if not self.__validate_password(password=password, hashed_password=user.password):
-            raise Exception("Invalid email or password")
+            raise HttpUnauthorizedError("Invalid email or password")
 
         token = self.__create_jwt(user_id=user.id)
 
@@ -33,7 +34,7 @@ class SingInController(ISignInController):
         user = await self.__repo.get_user_by_email(email=email)
 
         if not user:
-            raise Exception("Invalid email or password")
+            raise HttpUnauthorizedError("Invalid email or password")
         return user
 
     def __validate_password(self, password: str, hashed_password: str) -> bool:

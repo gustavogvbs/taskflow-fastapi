@@ -1,17 +1,11 @@
-from fastapi import HTTPException
+from fastapi import Request
+from fastapi.responses import JSONResponse
 
-from .types.http_bad_request import HttpBadRequestError
-from .types.http_not_found import HttpNotFoundError
-from .types.http_unprocessable_entity import HttpUnprocessableEntityError
+from .types.http_error import HttpError
 
 
-def handle_errors(error: Exception) -> HTTPException:
-    if isinstance(error, (HttpBadRequestError, HttpNotFoundError, HttpUnprocessableEntityError)):
-        return HTTPException(
-            status_code=error.status_code,
-            detail={"errors": [{"tittle": error.name, "detail": error.message}]},
-        )
-
-    return HTTPException(
-        status_code=500, detail={"errors": [{"tittle": "Server Error", "detail": str(error)}]}
+async def handle_errors(request: Request, error: HttpError) -> JSONResponse:
+    return JSONResponse(
+        status_code=error.status_code,
+        content={"errors": [{"title": error.name, "detail": error.message}]},
     )

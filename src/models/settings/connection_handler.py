@@ -4,33 +4,40 @@ from src.core.env import env
 
 
 class DBConnectionHandler:
+    __host = env.DB_HOST
+    __port = env.POSTGRES_PORT
+    __database = env.POSTGRES_DB
+    __user = env.POSTGRES_USER
+    __password = env.POSTGRES_PASSWORD
+
+    __connection_string = (
+        f"postgresql+asyncpg://{__user}:{__password}@{__host}:{__port}/{__database}"
+    )
+
+    __engine = create_async_engine(
+        __connection_string,
+        echo=False,
+        pool_size=5,
+        max_overflow=10,
+        pool_timeout=30,
+        pool_pre_ping=True,
+    )
+
+    __session_factory = async_sessionmaker(
+        bind=__engine,
+        expire_on_commit=False,
+    )
+
     def __init__(self):
-        host = env.DB_HOST
-        port = env.POSTGRES_PORT
-        database = env.POSTGRES_DB
-        user = env.POSTGRES_USER
-        password = env.POSTGRES_PASSWORD
-
-        self.__conection_string = f"postgresql+asyncpg://{user}:{password}@{host}:{port}/{database}"
-        self.__engine = self.__connect_to_database()
-        self.__session_factory = async_sessionmaker(
-            bind=self.__engine,
-            expire_on_commit=False,
-        )
-
         self.session: AsyncSession | None = None
-
-    def __connect_to_database(self):
-        engine = create_async_engine(
-            self.__conection_string, echo=False, pool_size=False, max_overflow=0, pool_timeout=30
-        )
-        return engine
 
     def get_engine(self):
         return self.__engine
 
     async def __aenter__(self):
         self.session = self.__session_factory()
+        print(f"engine id: {id(self.__engine)}")
+        print(self.__engine.pool.status())
         return self
 
     async def __aexit__(self, exc_type, exc, tb):
