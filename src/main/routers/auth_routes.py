@@ -1,11 +1,14 @@
 from fastapi import APIRouter, Cookie
 from fastapi.responses import JSONResponse, Response
 
+from src.errors.types.http_unauthorized import HttpUnauthorizedError
 from src.main.composers.cookie_handler_composer import cookie_handler
 from src.main.composers.refresh_composer import refresh_composer
 from src.main.composers.sign_in_composer import sign_in_composer
 from src.main.composers.sign_out_composer import sign_out_composer
 from src.main.composers.sign_up_composer import sign_up_composer
+from src.main.dependencies.auth import CurrentUserId
+from src.models.repositories.users_repository import UsersRepository
 from src.schemas.create_user_schema import CreateUserSchema
 from src.schemas.sign_in_schema import SignInSchema
 from src.views.http_types.http_types import HttpRequest
@@ -74,3 +77,12 @@ async def refresh(refresh_token: str | None = Cookie(default=None)):
         cookie_handler.set_cookie(response, cookie.key, cookie.value, cookie.max_age, cookie.path)
 
     return response
+
+
+@auth_routes.get("/me")
+async def me(user_id: CurrentUserId):
+    user = await UsersRepository().get_user_by_id(user_id)
+    if not user:
+        raise HttpUnauthorizedError("Not authenticated")
+
+    return {"id": str(user.id), "name": user.name, "email": user.email}

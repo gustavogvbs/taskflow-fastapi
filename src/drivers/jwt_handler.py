@@ -21,6 +21,6 @@ class JwtHandler(IJwtHandler):
         token_info = jwt.decode(
             token,
             key=env.JWT_SECRET_KEY,
-            algorithm=[env.JWT_ALGORITHM],
+            algorithms=[env.JWT_ALGORITHM],
         )
         return token_info
