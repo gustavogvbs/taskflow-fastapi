@@ -9,7 +9,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from src.models.entities import user  # noqa: F401
+from src.models.entities import refresh_token, user  # noqa: F401
 from src.models.settings.base import Base
 
 load_dotenv()

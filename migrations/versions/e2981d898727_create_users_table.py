@@ -1,3 +1,4 @@
+# pylint: skip-file
 """create users table
 
 Revision ID: e2981d898727
@@ -26,7 +27,7 @@ def upgrade() -> None:
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("name", sa.String(), nullable=False),
         sa.Column("full_name", sa.String(), nullable=False),
-        sa.Column("email", sa.String(), nullable=False),
+        sa.Column("email", sa.String(), nullable=False, unique=True),
         sa.Column("password", sa.String(), nullable=False),
         sa.Column(
             "created_at",

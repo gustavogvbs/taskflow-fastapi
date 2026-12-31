@@ -1,8 +1,8 @@
 from src.controllers.auth.interface.sign_up_interface import ISignUpController
-from src.core.env import env
-from src.views.http_types.http_types import Cookie, HttpRequest, HttpResponse
+from src.views.http_types.http_types import HttpRequest, HttpResponse
 
 from ..interface.view_interface import ViewInterface
+from .auth_cookies import auth_cookies
 
 
 class SignUpView(ViewInterface):
@@ -14,7 +14,5 @@ class SignUpView(ViewInterface):
         body_response = await self.__controller.execute(user_data=user_data)
 
         return HttpResponse(
-            status_code=201,
-            body=body_response["data"],
-            cookies=[Cookie("access_token", body_response["access_token"], env.JWT_EXPIRE_MINUTES)],
+            status_code=201, body=body_response["data"], cookies=auth_cookies(body_response)
         )

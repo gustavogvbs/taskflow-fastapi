@@ -1,8 +1,8 @@
 from src.controllers.auth.interface.sign_in_interface import ISignInController
-from src.core.env import env
 
-from ..http_types.http_types import Cookie, HttpRequest, HttpResponse
+from ..http_types.http_types import HttpRequest, HttpResponse
 from ..interface.view_interface import ViewInterface
+from .auth_cookies import auth_cookies
 
 
 class SignInView(ViewInterface):
@@ -16,5 +16,5 @@ class SignInView(ViewInterface):
         body_response = await self.__controller.execute(email=email, password=password)
         return HttpResponse(
             status_code=204,
-            cookies=[Cookie("access_token", body_response["access_token"], env.JWT_EXPIRE_MINUTES)],
+            cookies=auth_cookies(body_response),
         )

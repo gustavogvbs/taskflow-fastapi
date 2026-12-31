@@ -1,8 +1,10 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Cookie
 from fastapi.responses import JSONResponse, Response
 
 from src.main.composers.cookie_handler_composer import cookie_handler
+from src.main.composers.refresh_composer import refresh_composer
 from src.main.composers.sign_in_composer import sign_in_composer
+from src.main.composers.sign_out_composer import sign_out_composer
 from src.main.composers.sign_up_composer import sign_up_composer
 from src.schemas.create_user_schema import CreateUserSchema
 from src.schemas.sign_in_schema import SignInSchema
@@ -24,7 +26,7 @@ async def sign_up(body: CreateUserSchema):
     )
 
     for cookie in http_response.cookies:
-        cookie_handler.set_cookie(response, cookie.key, cookie.value, cookie.max_age)
+        cookie_handler.set_cookie(response, cookie.key, cookie.value, cookie.max_age, cookie.path)
 
     return response
 
@@ -36,19 +38,39 @@ async def sign_in(body: SignInSchema):
     view = sign_in_composer()
     http_response = await view.handle(request=http_request)
 
-    response = JSONResponse(
-        content=http_response.body,
+    response = Response(
         status_code=http_response.status_code,
     )
 
     for cookie in http_response.cookies:
-        cookie_handler.set_cookie(response, cookie.key, cookie.value, cookie.max_age)
+        cookie_handler.set_cookie(response, cookie.key, cookie.value, cookie.max_age, cookie.path)
 
     return response
 
 
 @auth_routes.post("/sign-out", status_code=204)
-async def sign_out():
-    response = Response(status_code=204)
+async def sign_out(refresh_token: str | None = Cookie(default=None)):
+    http_request = HttpRequest(body={"refresh_token": refresh_token})
+    view = sign_out_composer()
+
+    http_response = await view.handle(request=http_request)
+
+    response = Response(status_code=http_response.status_code)
     cookie_handler.delete_cookie(response, "access_token")
+    cookie_handler.delete_cookie(response, "refresh_token", path="/auth")
+
+    return response
+
+
+@auth_routes.post("/refresh", status_code=204)
+async def refresh(refresh_token: str | None = Cookie(default=None)):
+    http_request = HttpRequest(body={"refresh_token": refresh_token})
+    view = refresh_composer()
+
+    http_response = await view.handle(request=http_request)
+
+    response = Response(status_code=http_response.status_code)
+    for cookie in http_response.cookies:
+        cookie_handler.set_cookie(response, cookie.key, cookie.value, cookie.max_age, cookie.path)
+
     return response

@@ -6,6 +6,7 @@ class Cookie:
     key: str
     value: str
     max_age: int
+    path: str = "/"
 
 
 @dataclass
